@@ -52,3 +52,90 @@ test('Web reemplaza directorio completo y elimina cuentas retiradas', async () =
   assert.deepEqual((await loadLocalDashboard(12)).directory, []);
   clearWebDashboard(11); clearWebDashboard(12);
 });
+
+test('Web clearTransientDashboard limpia solo la cuenta indicada y permite repetir la limpieza', async () => {
+  const { applyOnlineSnapshot, clearTransientDashboard } = await import('../src/storage/database.web');
+
+  const userA = 101;
+  const userB = 102;
+
+  const snapshotFor = (userId: number) => ({
+    serverVersion: 1,
+    profile: {
+      id: userId,
+      collaboratorId: userId,
+      employeeNumber: `SYN${userId}`,
+      name: `Cuenta ${userId}`,
+      role: 'colaborador',
+    },
+    directory: [
+      {
+        id: userId,
+        name: `Persona ${userId}`,
+        email: null,
+        position: null,
+        area: null,
+      },
+    ],
+    news: [
+      {
+        id: `news-${userId}`,
+        title: `Noticia ${userId}`,
+        body: 'Contenido sintetico de prueba',
+        version: 1,
+        updatedAt: '2026-01-01T12:00:00.000Z',
+      },
+    ],
+  });
+
+  const emptyDashboard = {
+    profile: null,
+    directory: [],
+    news: [],
+    pendingCount: 0,
+    conflictCount: 0,
+    lastSync: null,
+  };
+
+  try {
+    await initializeDatabase(userA);
+    await initializeDatabase(userB);
+
+    await applyOnlineSnapshot(userA, snapshotFor(userA));
+    await applyOnlineSnapshot(userB, snapshotFor(userB));
+
+    const beforeA = await loadLocalDashboard(userA);
+    const beforeB = await loadLocalDashboard(userB);
+
+    assert.equal(beforeA.profile?.id, userA);
+    assert.equal(beforeB.profile?.id, userB);
+
+    assert.equal(beforeA.directory.length, 1);
+    assert.equal(beforeB.directory.length, 1);
+    assert.equal(beforeA.directory[0]?.id, userA);
+    assert.equal(beforeB.directory[0]?.id, userB);
+
+    assert.equal(beforeA.news.length, 1);
+    assert.equal(beforeB.news.length, 1);
+    assert.equal(beforeA.news[0]?.id, `news-${userA}`);
+    assert.equal(beforeB.news[0]?.id, `news-${userB}`);
+
+    assert.ok(beforeA.lastSync);
+    assert.ok(beforeB.lastSync);
+
+    const preservedB = structuredClone(beforeB);
+
+    clearTransientDashboard(userA);
+
+    assert.deepEqual(await loadLocalDashboard(userA), emptyDashboard);
+    assert.deepEqual(await loadLocalDashboard(userB), preservedB);
+
+    clearTransientDashboard(userA);
+
+    assert.deepEqual(await loadLocalDashboard(userA), emptyDashboard);
+    assert.deepEqual(await loadLocalDashboard(userB), preservedB);
+  } finally {
+    clearWebDashboard(userA);
+    clearWebDashboard(userB);
+  }
+});

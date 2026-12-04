@@ -1,8 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
+import CollapsibleCard from './src/components/collapsible-card';
+import MasScreen from './src/screens/mas.screen';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
-  Image,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -29,6 +30,10 @@ import DirectorioScreen from './src/screens/directorio.screen';
 import PerfilColaboradorScreen from './src/screens/perfil-colaborador.screen';
 import NoticiasScreen from './src/screens/noticias.screen';
 import InicioScreen from './src/screens/inicio.screen';
+import LoginScreen from './src/screens/login.screen';
+import AppHeader from './src/components/app-header';
+import BottomNavigation from './src/components/bottom-navigation';
+import { COLORS } from './src/constants/colors';
 import MiPerfilScreen from './src/screens/mi-perfil.screen';
 import DetalleNoticiaScreen from './src/screens/detalle-noticia.screen';
 import FalconTeEscuchaScreen from './src/screens/falcon-te-escucha.screen';
@@ -46,6 +51,7 @@ import { canShowAdminDashboard } from './src/features/admin/dashboard';
 import type { NewsItem , LocalDashboard } from './src/sync/types';
 import {
   cacheProfile,
+  clearTransientDashboard,
   initializeDatabase,
   loadLocalDashboard,
   queueDemoNews,
@@ -58,7 +64,6 @@ import {
   type StoredSession,
 } from './src/storage/session';
 import { runSynchronization } from './src/sync/engine';
-import { clearWebDashboard } from './src/storage/database.web';
 
 type ConnectivityState = 'initializing' | 'online' | 'offline' | 'syncing';
 
@@ -85,10 +90,12 @@ export default function App() {
   const sessionRef = useRef<StoredSession | null>(null);
   const logoutInProgress = useRef(false);
   const [panel, setPanel] = useState<'inicio' | 'directorio' | 'perfil' | 'noticias' | 'noticia' | 'escucha' | 'mi-perfil' | 'mas' | 'administracion' | 'auditoria' | 'panel-ti'>('inicio');
+  const [technicalPanelOrigin, setTechnicalPanelOrigin] = useState<'inicio' | 'mas'>('inicio');
   const [directoryPeople, setDirectoryPeople] = useState<Colaborador[]>([]);
   const [directoryOrigin, setDirectoryOrigin] = useState<'api' | 'cache'>('cache');
   const [selectedPerson, setSelectedPerson] = useState<Colaborador | null>(null);
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+  const [newsOrigin, setNewsOrigin] = useState<'inicio' | 'noticias'>('noticias');
   const [hasConnection, setHasConnection] = useState(false);
   const previousNewsIds = useRef(new Set<string>());
 
@@ -193,7 +200,7 @@ export default function App() {
       setSelectedPerson(null);
       setSelectedNews(null);
       setDashboard(EMPTY_DASHBOARD);
-      if (Platform.OS === 'web') clearWebDashboard(session.user.id);
+      clearTransientDashboard(session.user.id);
       void clearSecureSession();
       setSession(null);
       setHasConnection(false);
@@ -251,7 +258,7 @@ export default function App() {
     setSelectedNews(null);
     setSession(null);
     setDashboard(EMPTY_DASHBOARD);
-    if (Platform.OS === 'web') clearWebDashboard(session.user.id);
+    clearTransientDashboard(session.user.id);
     setDraftTitle('');
     setDraftBody('');
     setConnectivity('syncing');
@@ -374,14 +381,6 @@ export default function App() {
     }
   };
 
-  const statusLabel =
-    connectivity === 'online'
-      ? 'EN LÍNEA'
-      : connectivity === 'syncing'
-        ? 'SINCRONIZANDO'
-        : connectivity === 'initializing'
-          ? 'INICIANDO'
-          : 'MODO OFFLINE';
   const canCreateNews =
     session?.user.role === 'editor_noticias' ||
     session?.user.role === 'administrador';
@@ -397,28 +396,65 @@ export default function App() {
       })()
     : null;
 
+  const backDestination =
+    panel === 'administracion' || panel === 'auditoria'
+      ? 'mas'
+      : panel === 'panel-ti'
+        ? technicalPanelOrigin
+        : panel === 'perfil'
+          ? 'directorio'
+          : panel === 'noticia'
+            ? newsOrigin
+            : 'inicio';
+
+  const backLabel =
+    backDestination === 'mas'
+      ? 'Volver a M\u00e1s'
+      : backDestination === 'directorio'
+        ? 'Volver al directorio'
+        : backDestination === 'noticias'
+          ? 'Volver a noticias'
+          : 'Volver a Inicio';
+
+  const activeNavigationPanel =
+    panel === 'administracion' || panel === 'auditoria'
+      ? 'mas'
+      : panel === 'panel-ti'
+        ? technicalPanelOrigin
+        : panel === 'escucha'
+          ? 'inicio'
+          : panel === 'noticia'
+            ? newsOrigin
+            : panel;
+
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor="#7A0010" />
-      <View style={styles.header}>
-        <Text style={styles.brand}>FALCÓN</Text>
-        <Text style={styles.status}>{statusLabel}</Text>
-      </View>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.primaryDark} />
+      {session && <AppHeader connectivity={connectivity} />}
 
-      <ScrollView contentContainerStyle={styles.content}>
-        {!session && (
-          <Image
-            source={require('./assets/imagen-login.png')}
-            style={styles.image}
-            resizeMode="contain"
-            accessibilityLabel="Identidad visual FALCÓN"
-          />
-        )}
+      <ScrollView
+        contentContainerStyle={session ? styles.content : styles.loginContent}
+        keyboardShouldPersistTaps={session ? 'never' : 'handled'}
+      >
 
         {session && panel !== 'inicio' && panel !== 'mas' ? (
           <View>
-            <TouchableOpacity style={styles.secondaryButton} onPress={() => setPanel('inicio')} accessibilityRole="button">
-              <Text style={styles.secondaryButtonText}>← Inicio</Text>
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => setPanel(backDestination)}
+              accessibilityRole="button"
+              accessibilityLabel={backLabel}
+              activeOpacity={0.65}
+            >
+              <Ionicons
+                name="chevron-back"
+                size={20}
+                color={COLORS.primary}
+                accessible={false}
+              />
+              <Text style={styles.backButtonText}>
+                {backLabel}
+              </Text>
             </TouchableOpacity>
             {panel === 'directorio' ? (
               <DirectorioScreen
@@ -430,7 +466,7 @@ export default function App() {
                 }}
               />
             ) : panel === 'perfil' && selectedPerson ? (
-              <PerfilColaboradorScreen colaborador={selectedPerson} onVolver={() => setPanel('directorio')} />
+              <PerfilColaboradorScreen colaborador={selectedPerson} />
             ) : panel === 'perfil' ? (
               <View style={styles.card}><Text style={styles.warning}>El perfil ya no está disponible.</Text></View>
             ) : panel === 'noticias' ? (
@@ -439,6 +475,7 @@ export default function App() {
                 isOnline={hasConnection}
                 canCreate={canCreateNews}
                 onAbrirNoticia={(news) => {
+                  setNewsOrigin('noticias');
                   setSelectedNews(news);
                   setPanel('noticia');
                 }}
@@ -450,7 +487,6 @@ export default function App() {
                 noticia={activeNews}
                 canEdit={canCreateNews}
                 isOnline={hasConnection}
-                onVolver={() => setPanel('noticias')}
                 onEditarNoticia={handleEditNews}
                 onRetirarNoticia={handleDeactivateNews}
               />
@@ -481,6 +517,12 @@ export default function App() {
             name={session.user.name}
             token={session.token}
             online={hasConnection}
+            news={dashboard.news}
+            onOpenNews={(news) => {
+              setNewsOrigin('inicio');
+              setSelectedNews(news);
+              setPanel('noticia');
+            }}
             onDirectory={() => void openDirectory(session)}
             onNews={() => setPanel('noticias')}
             onProfile={() => setPanel('mi-perfil')}
@@ -490,84 +532,65 @@ export default function App() {
           <InicioScreen
             name={session.user.name}
             roleLabel={formatRoleLabel(session.user.role)}
-            newsCount={dashboard.news.length}
-            latestNewsTitle={dashboard.news[0]?.title}
+            news={dashboard.news}
+            onOpenNews={(news) => {
+              setNewsOrigin('inicio');
+              setSelectedNews(news);
+              setPanel('noticia');
+            }}
             onDirectory={() => void openDirectory(session)}
             onNews={() => setPanel('noticias')}
             onProfile={() => setPanel('mi-perfil')}
             onComplaints={() => setPanel('escucha')}
             onTechnicalPanel={
               canAccessTechnicalPanel(session.user.role)
-                ? () => setPanel('panel-ti')
+                ? () => {
+                    setTechnicalPanelOrigin('inicio');
+                    setPanel('panel-ti');
+                  }
                 : undefined
             }
           />
         ) : session ? (
-          <>
-            <View style={styles.card}>
-              <Text style={styles.homeEyebrow}>INSTRUMENTOS Y EQUIPOS FALCÓN</Text>
-              <Text style={styles.homeTitle}>Nuestra comunidad</Text>
-              <Text style={styles.homeName}>Bienvenido, {session.user.name}</Text>
-              {canManageCollaborators(session.user.role) && (
-                <TouchableOpacity style={styles.homeAction} onPress={() => setPanel('administracion')} accessibilityRole="button">
-                  <Text style={styles.homeActionText}>Administrar colaboradores ›</Text>
-                </TouchableOpacity>
-              )}
-              {canAccessTechnicalPanel(session.user.role) ? (
-                <TouchableOpacity style={styles.homeAction} onPress={() => setPanel('panel-ti')} accessibilityRole="button">
-                  <Text style={styles.homeActionText}>Panel Técnico TI ›</Text>
-                </TouchableOpacity>
-              ) : canViewAudit(session.user.role) && (
-                <TouchableOpacity style={styles.homeAction} onPress={() => setPanel('auditoria')} accessibilityRole="button">
-                  <Text style={styles.homeActionText}>Bitácora técnica ›</Text>
-                </TouchableOpacity>
-              )}
-              <Text style={styles.detail}>ID: {session.user.employeeNumber}</Text>
-              <Text style={styles.detail}>Rol: {formatRoleLabel(session.user.role)}</Text>
-              {connectivity === 'offline' && (
-                <Text style={styles.warning}>
-                  {Platform.OS === 'web' ? 'Sin conexión: los datos en línea no están disponibles. ' : 'Trabajando con la última copia sincronizada. '}Un login nuevo
-                  requiere que la API vuelva a estar disponible.
-                </Text>
-              )}
-              <View style={styles.homeMetrics}>
-                <Text style={styles.homeMetric}>Colaboradores: {dashboard.directory.length}</Text>
-                <Text style={styles.homeMetric}>Noticias: {dashboard.news.length}</Text>
-                <Text style={styles.homeMetric}>Por sincronizar: {dashboard.pendingCount}</Text>
-              </View>
-              <TouchableOpacity style={styles.homeAction} onPress={() => void openDirectory(session)} accessibilityRole="button">
-                <Text style={styles.homeActionText}>Directorio de colaboradores  ›</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.homeAction} onPress={() => setPanel('noticias')} accessibilityRole="button">
-                <Text style={styles.homeActionText}>Noticias institucionales  ›</Text>
-              </TouchableOpacity>
-              {dashboard.conflictCount > 0 && (
-                <Text style={styles.conflict}>
-                  Conflictos conservados para revisión: {dashboard.conflictCount}
-                </Text>
-              )}
-              <Text style={styles.lastSync}>
-                Última sincronización:{' '}
-                {dashboard.lastSync
-                  ? new Date(dashboard.lastSync).toLocaleString()
-                  : 'todavía no realizada'}
-              </Text>
-              <TouchableOpacity
-                style={styles.secondaryButton}
-                onPress={() => void synchronize(session)}
-                disabled={connectivity === 'syncing'}
-                accessibilityRole="button"
+          <MasScreen
+            name={session.user.name}
+            employeeNumber={session.user.employeeNumber}
+            roleLabel={formatRoleLabel(session.user.role)}
+            connectivity={connectivity}
+            directoryCount={dashboard.directory.length}
+            newsCount={dashboard.news.length}
+            pendingCount={dashboard.pendingCount}
+            conflictCount={dashboard.conflictCount}
+            lastSync={dashboard.lastSync}
+            onManageCollaborators={
+              canManageCollaborators(session.user.role)
+                ? () => setPanel('administracion')
+                : undefined
+            }
+            onAudit={
+              !canAccessTechnicalPanel(session.user.role) &&
+              canViewAudit(session.user.role)
+                ? () => setPanel('auditoria')
+                : undefined
+            }
+            onTechnicalPanel={
+              canAccessTechnicalPanel(session.user.role)
+                ? () => {
+                    setTechnicalPanelOrigin('mas');
+                    setPanel('panel-ti');
+                  }
+                : undefined
+            }
+            onSynchronize={() => void synchronize(session)}
+            onLogout={() => void handleLogout()}
+          >
+            <>
+              {canCreateNews && <CollapsibleCard
+                title={'Operaci\u00f3n de prueba'}
+                description={'Pruebas de almacenamiento y sincronizaci\u00f3n'}
+                icon="flask-outline"
+                showCollapseAction
               >
-                {connectivity === 'syncing' ? (
-                  <ActivityIndicator color="#7A0010" />
-                ) : (
-                  <Text style={styles.secondaryButtonText}>Sincronizar ahora</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-
-            {canCreateNews && <View style={styles.card}>
-              <Text style={styles.sectionTitle}>Operación de prueba</Text>
               <Text style={styles.help}>
                 {Platform.OS === 'web' ? 'Se publica en línea mediante la API.' : 'Se guarda primero en SQLite. Si no hay API, permanece marcada como PENDIENTE DE SINCRONIZACIÓN.'}
               </Text>
@@ -593,10 +616,14 @@ export default function App() {
               >
                 <Text style={styles.primaryButtonText}>Guardar localmente</Text>
               </TouchableOpacity>
-            </View>}
+            </CollapsibleCard>}
 
-            <View style={styles.card}>
-              <Text style={styles.sectionTitle}>Noticias sincronizadas</Text>
+              <CollapsibleCard
+                title="Noticias sincronizadas"
+                description={`${dashboard.news.length} ${dashboard.news.length === 1 ? 'noticia almacenada' : 'noticias almacenadas'}`}
+                icon="newspaper-outline"
+                showCollapseAction
+              >
               {dashboard.news.length === 0 ? (
                 <Text style={styles.help}>No hay noticias en la copia local.</Text>
               ) : (
@@ -610,128 +637,52 @@ export default function App() {
                   </View>
                 ))
               )}
-            </View>
-
-            <TouchableOpacity
-              style={styles.logoutButton}
-              onPress={() => void handleLogout()}
-              accessibilityRole="button"
-            >
-              <Text style={styles.secondaryButtonText}>Cerrar sesión</Text>
-            </TouchableOpacity>
-          </>
+            </CollapsibleCard>
+            </>
+          </MasScreen>
         ) : (
-          <View style={styles.card}>
-            <Text style={styles.title}>Bienvenido</Text>
-            <Text style={styles.subtitle}>Ingresa con tu ID de empleado.</Text>
-            {sessionMessage ? <Text style={styles.warning}>{sessionMessage}</Text> : null}
-            <TextInput
-              style={styles.input}
-              value={employeeId}
-              onChangeText={setEmployeeId}
-              placeholder="ID de empleado"
-              autoCapitalize="characters"
-              autoCorrect={false}
-              maxLength={50}
-              editable={connectivity !== 'syncing'}
-              accessibilityLabel="ID de empleado"
-            />
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Contraseña"
-              secureTextEntry
-              maxLength={128}
-              editable={connectivity !== 'syncing'}
-              accessibilityLabel="Contraseña"
-            />
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => void handleLogin()}
-              disabled={connectivity === 'syncing'}
-              accessibilityRole="button"
-            >
-              {connectivity === 'syncing' ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryButtonText}>Iniciar sesión online</Text>
-              )}
-            </TouchableOpacity>
-            <Text style={styles.help}>
-              {Platform.OS === 'web' ? 'La sesión Web sólo permanece en memoria y requiere conexión.' : 'Las contraseñas nunca se guardan localmente. Sólo una sesión ya validada y vigente puede reutilizar la caché offline.'}
-            </Text>
-          </View>
+          <LoginScreen
+            employeeId={employeeId}
+            password={password}
+            loading={connectivity === 'syncing'}
+            connectivity={connectivity}
+            sessionMessage={sessionMessage}
+            onEmployeeIdChange={setEmployeeId}
+            onPasswordChange={setPassword}
+            onLogin={() => void handleLogin()}
+          />
         )}
       </ScrollView>
       {session && (
-        <View style={styles.bottomNav}>
-          {([
-            ['inicio', '⌂', 'Inicio'],
-            ['directorio', '♧', 'Directorio'],
-            ['mi-perfil', '♙', 'Tu cuenta'],
-            ['noticias', '▤', 'Noticias'],
-            ['mas', '☰', 'Más'],
-          ] as const).map(([destination, symbol, label]) => {
-            const selected =
-              panel === destination ||
-              (destination === 'directorio' && panel === 'perfil') ||
-              (destination === 'noticias' && panel === 'noticia');
-            return (
-              <TouchableOpacity
-                key={destination}
-                style={styles.navItem}
-                onPress={() => {
-                  if (destination === 'directorio') {
-                    void openDirectory(session);
-                  } else {
-                    setPanel(destination);
-                  }
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                accessibilityState={{ selected }}
-              >
-                <Text style={[styles.navIcon, selected && styles.navSelected]}>{symbol}</Text>
-                <Text style={[styles.navText, selected && styles.navSelected]}>
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <BottomNavigation
+          activePanel={activeNavigationPanel}
+          onNavigate={(destination) => {
+            if (destination === 'directorio') {
+              void openDirectory(session);
+            } else {
+              setPanel(destination);
+            }
+          }}
+        />
       )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  bottomNav: {
+  backButton: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#E2E2E2',
-    paddingVertical: 7,
-    paddingHorizontal: 6,
-  },
-  navItem: {
-    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 49,
+    minHeight: 48,
+    paddingHorizontal: 4,
+    gap: 4,
+    marginBottom: 4,
   },
-  navIcon: {
-    fontSize: 21,
-    color: '#535A64',
-  },
-  navText: {
-    fontSize: 10,
-    color: '#535A64',
-    marginTop: 2,
-  },
-  navSelected: {
-    color: '#B71C1C',
-    fontWeight: '800',
+  backButtonText: {
+    color: COLORS.primary,
+    fontSize: 14,
+    fontWeight: '500',
   },
   profileName: {
     fontSize: 22,
@@ -807,17 +758,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   safe: { flex: 1, backgroundColor: '#F2F2F2' },
-  header: {
-    backgroundColor: '#7A0010',
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  brand: { color: '#FFFFFF', fontSize: 25, fontWeight: '800', letterSpacing: 7 },
-  status: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   content: { padding: 20, gap: 16, paddingBottom: 40 },
+  loginContent: {
+    flexGrow: 1,
+    paddingBottom: 24,
+  },
   image: { alignSelf: 'center', width: 210, height: 90 },
   card: {
     backgroundColor: '#FFFFFF',

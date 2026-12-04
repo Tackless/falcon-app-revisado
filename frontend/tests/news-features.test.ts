@@ -117,7 +117,7 @@ test('validateNewsForm aplica límites de título y contenido y caracteres permi
 });
 
 test('listNews consulta GET /news con y sin ?search= usando Bearer token', async () => {
-  const calls: Array<{ url: string; auth: string | undefined }> = [];
+  const calls: { url: string; auth: string | undefined }[] = [];
 
   await withMockedFetch(
     (async (input, init) => {
@@ -171,12 +171,12 @@ test('listNews consulta GET /news con y sin ?search= usando Bearer token', async
 });
 
 test('updateNews envía PATCH /news/:id con title y body y maneja errores HTTP', async () => {
-  const calls: Array<{
+  const calls: {
     url: string;
     method: string | undefined;
     auth: string | undefined;
     body: string | undefined;
-  }> = [];
+  }[] = [];
 
   await withMockedFetch(
     (async (input, init) => {
@@ -266,11 +266,11 @@ test('updateNews envía PATCH /news/:id con title y body y maneja errores HTTP',
 });
 
 test('deactivateNews envía PATCH /news/:id/deactivate y maneja 200, 403 y 404', async () => {
-  const calls: Array<{
+  const calls: {
     url: string;
     method: string | undefined;
     auth: string | undefined;
-  }> = [];
+  }[] = [];
 
   await withMockedFetch(
     (async (input, init) => {

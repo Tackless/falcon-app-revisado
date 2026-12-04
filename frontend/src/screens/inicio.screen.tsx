@@ -1,10 +1,22 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import { THEME } from '../constants/theme';
+import NewsBanner from '../components/news-banner';
+import type { NewsItem } from '../sync/types';
 
 interface InicioProps {
   name: string;
   roleLabel?: string;
-  newsCount: number;
-  latestNewsTitle?: string;
+  news: readonly NewsItem[];
+  onOpenNews: (news: NewsItem) => void;
   onDirectory: () => void;
   onNews: () => void;
   onProfile: () => void;
@@ -12,267 +24,285 @@ interface InicioProps {
   onTechnicalPanel?: () => void;
 }
 
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+interface QuickAccessProps {
+  title: string;
+  description: string;
+  icon: IconName;
+  onPress: () => void;
+  wide?: boolean;
+}
+
+function QuickAccess({
+  title,
+  description,
+  icon,
+  onPress,
+  wide,
+}: QuickAccessProps) {
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        styles.module,
+        wide && styles.wideModule,
+        pressed && styles.pressed,
+      ]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+    >
+      <View style={styles.moduleIconContainer}>
+        <Ionicons
+          name={icon}
+          size={26}
+          color={THEME.colors.primaryDark}
+          accessible={false}
+        />
+      </View>
+
+      <Text style={styles.moduleTitle}>
+        {title}
+      </Text>
+
+      <Text style={styles.moduleDescription}>
+        {description}
+      </Text>
+    </Pressable>
+  );
+}
+
 export default function InicioScreen({
   name,
   roleLabel,
-  newsCount,
-  latestNewsTitle,
+  news,
+  onOpenNews,
   onDirectory,
   onNews,
   onProfile,
   onComplaints,
   onTechnicalPanel,
 }: InicioProps) {
-  const firstName = name.trim().split(/\s+/)[0] || 'colaborador';
+  const { width } = useWindowDimensions();
+
+  const isTablet =
+    width >= THEME.layout.tabletBreakpoint;
+
+  const firstName =
+    name.trim().split(/\s+/)[0] || 'colaborador';
 
   return (
-    <View style={styles.root}>
+    <View
+      style={[
+        styles.root,
+        isTablet && styles.tabletRoot,
+      ]}
+    >
       <View style={styles.welcome}>
         <View style={styles.welcomeText}>
-          <Text style={styles.greeting} numberOfLines={2}>¡Hola, {firstName}!</Text>
-          {roleLabel ? <Text style={styles.roleBadge}>{roleLabel}</Text> : null}
+          <Text
+            style={styles.greeting}
+            accessibilityRole="header"
+          >
+            {'\u00a1Hola, '}{firstName}!
+          </Text>
+
+          {roleLabel ? (
+            <Text style={styles.roleBadge}>
+              {roleLabel}
+            </Text>
+          ) : null}
+
           <Text style={styles.description}>
-            Bienvenido a FALCÓN, tu espacio de información y comunicación interna.
+            {'Bienvenido a FALC\u00d3N, tu espacio de informaci\u00f3n y comunicaci\u00f3n interna.'}
           </Text>
         </View>
-        <Image
-          source={require('../../assets/imagen-login.png')}
-          resizeMode="cover"
-          style={styles.welcomeImage}
-          accessibilityLabel="Imagen institucional FALCÓN"
-        />
+
+        <View style={styles.avatar}>
+          <Ionicons
+            name="person-outline"
+            size={32}
+            color={THEME.colors.primaryDark}
+            accessible={false}
+          />
+        </View>
       </View>
 
+      <NewsBanner
+        news={news}
+        onOpenNews={onOpenNews}
+        onViewAll={onNews}
+      />
+
+      <Text
+        style={styles.sectionTitle}
+        accessibilityRole="header"
+      >
+        {'Accesos r\u00e1pidos'}
+      </Text>
+
       <View style={styles.grid}>
-        <Pressable
-          style={styles.module}
+        <QuickAccess
+          title="Directorio"
+          description={'Busca y consulta la informaci\u00f3n de tus compa\u00f1eros.'}
+          icon="people-outline"
           onPress={onDirectory}
-          accessibilityRole="button"
-          accessibilityLabel="Directorio"
-        >
-          <Text style={styles.moduleIcon}>♧</Text>
-          <Text style={styles.moduleTitle}>Directorio</Text>
-          <Text style={styles.moduleDescription}>
-            Busca y consulta la información de tus compañeros.
-          </Text>
-        </Pressable>
+        />
 
-        <Pressable
-          style={styles.module}
+        <QuickAccess
+          title={'Falc\u00f3n te escucha'}
+          description="Reporta quejas, sugerencias o incidencias con seguimiento confidencial."
+          icon="chatbubbles-outline"
           onPress={onComplaints}
-          accessibilityRole="button"
-          accessibilityLabel="Falcón te escucha"
-        >
-          <Text style={styles.moduleIcon}>!</Text>
-          <Text style={styles.moduleTitle}>Falcón te escucha</Text>
-          <Text style={styles.moduleDescription}>
-            Reporta quejas, sugerencias o incidencias con seguimiento confidencial.
-          </Text>
-        </Pressable>
+        />
 
-        <Pressable
-          style={styles.module}
+        <QuickAccess
+          title="Noticias"
+          description={'Consulta los comunicados y novedades del \u00e1rea.'}
+          icon="newspaper-outline"
           onPress={onNews}
-          accessibilityRole="button"
-          accessibilityLabel="Noticias"
-        >
-          <Text style={styles.moduleIcon}>▤</Text>
-          <Text style={styles.moduleTitle}>Noticias</Text>
-          <Text style={styles.moduleDescription}>
-            Consulta los comunicados y novedades del área.
-          </Text>
-        </Pressable>
+        />
 
-        <Pressable
-          style={styles.module}
+        <QuickAccess
+          title="Mi perfil"
+          description={'Gestiona tu informaci\u00f3n personal.'}
+          icon="person-circle-outline"
           onPress={onProfile}
-          accessibilityRole="button"
-          accessibilityLabel="Mi perfil"
-        >
-          <Text style={styles.moduleIcon}>♙</Text>
-          <Text style={styles.moduleTitle}>Perfil</Text>
-          <Text style={styles.moduleDescription}>
-            Gestiona tu información personal.
-          </Text>
-        </Pressable>
+        />
 
         {onTechnicalPanel && (
-          <Pressable
-            style={[styles.module, styles.technicalModule]}
+          <QuickAccess
+            title={'Panel T\u00e9cnico TI'}
+            description={'Cat\u00e1logos en caliente y bit\u00e1cora t\u00e9cnica.'}
+            icon="settings-outline"
             onPress={onTechnicalPanel}
-            accessibilityRole="button"
-            accessibilityLabel="Panel Técnico TI"
-          >
-            <Text style={styles.moduleIcon}>⚙</Text>
-            <Text style={styles.moduleTitle}>Panel Técnico TI</Text>
-            <Text style={styles.moduleDescription}>
-              Catálogos en caliente y bitácora técnica.
-            </Text>
-          </Pressable>
+            wide
+          />
         )}
       </View>
 
-      <View style={styles.newsHeader}>
-        <Text style={styles.newsHeading}>Últimas noticias</Text>
-        <Pressable onPress={onNews} accessibilityRole="button">
-          <Text style={styles.newsLink}>Ver todas  ›</Text>
-        </Pressable>
-      </View>
 
-      <Pressable
-        style={styles.newsCard}
-        onPress={onNews}
-        accessibilityRole="button"
-      >
-        <View style={styles.newsAccent} />
-        <View style={styles.newsContent}>
-          <Text style={styles.newsTitle}>
-            {latestNewsTitle || 'Noticias institucionales'}
-          </Text>
-          <Text style={styles.newsDescription}>
-            {newsCount > 0
-              ? 'Consulta las publicaciones más recientes.'
-              : 'No hay publicaciones disponibles en la copia local.'}
-          </Text>
-        </View>
-        <Text style={styles.newsChevron}>›</Text>
-      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
-    gap: 16,
+    width: '100%',
+    alignSelf: 'center',
+    gap: THEME.spacing.lg,
   },
+
+  tabletRoot: {
+    maxWidth: 960,
+  },
+
   welcome: {
     flexDirection: 'row',
-    backgroundColor: '#F5F6F7',
-    borderRadius: 16,
-    overflow: 'hidden',
-    minHeight: 112,
+    alignItems: 'center',
+    backgroundColor: THEME.colors.white,
+    borderRadius: THEME.radius.card,
+    padding: THEME.spacing.lg,
+    gap: THEME.spacing.md,
     borderWidth: 1,
-    borderColor: '#E7E7E7',
+    borderColor: THEME.colors.border,
+    ...THEME.shadows.card,
   },
+
   welcomeText: {
     flex: 1,
-    padding: 14,
-    justifyContent: 'center',
+    gap: THEME.spacing.sm,
   },
+
   greeting: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#171717',
+    color: THEME.colors.primaryDark,
+    fontSize: 24,
+    fontWeight: THEME.typography.weight.heavy,
   },
+
   roleBadge: {
     alignSelf: 'flex-start',
-    marginTop: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
+    color: THEME.colors.primaryDark,
     backgroundColor: '#FDECEA',
-    color: '#8E1616',
-    fontSize: 11,
-    fontWeight: '700',
+    paddingHorizontal: THEME.spacing.sm,
+    paddingVertical: THEME.spacing.xs,
+    borderRadius: THEME.radius.pill,
+    fontSize: THEME.typography.size.caption,
+    fontWeight: THEME.typography.weight.semibold,
   },
+
   description: {
-    fontSize: 11,
-    color: '#333333',
-    lineHeight: 16,
-    marginTop: 6,
+    color: THEME.colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
   },
-  welcomeImage: {
-    width: 110,
-    height: '100%',
+
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: THEME.radius.pill,
+    backgroundColor: '#FDECEA',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+
+  sectionTitle: {
+    color: THEME.colors.text,
+    fontSize: THEME.typography.size.section,
+    fontWeight: THEME.typography.weight.bold,
+  },
+
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 10,
+    alignItems: 'stretch',
+    rowGap: THEME.spacing.md,
   },
+
   module: {
     width: '48%',
-    minHeight: 145,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderColor: '#E1E1E1',
+    minHeight: 164,
+    backgroundColor: THEME.colors.white,
+    borderRadius: THEME.radius.large,
     borderWidth: 1,
-    padding: 12,
+    borderColor: THEME.colors.border,
+    padding: THEME.spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: THEME.spacing.sm,
+    ...THEME.shadows.card,
+  },
+
+  wideModule: {
+    width: '100%',
+    minHeight: 130,
+  },
+
+  moduleIconContainer: {
+    width: 48,
+    height: 48,
+    backgroundColor: '#FDECEA',
+    borderRadius: THEME.radius.medium,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  technicalModule: {
-    width: '100%',
-    minHeight: 110,
-  },
-  moduleIcon: {
-    color: '#B71C1C',
-    fontSize: 30,
-    fontWeight: '700',
-  },
+
   moduleTitle: {
+    color: THEME.colors.text,
     fontSize: 15,
-    fontWeight: '800',
-    color: '#171717',
-    marginTop: 5,
-  },
-  moduleDescription: {
+    fontWeight: THEME.typography.weight.bold,
     textAlign: 'center',
-    fontSize: 11,
-    lineHeight: 15,
-    color: '#444444',
-    marginTop: 4,
   },
-  newsHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  newsHeading: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: '#171717',
-  },
-  newsLink: {
-    color: '#A80717',
+
+  moduleDescription: {
+    color: THEME.colors.textSecondary,
     fontSize: 12,
-    fontWeight: '700',
+    lineHeight: 17,
+    textAlign: 'center',
   },
-  newsCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E5E5E5',
-    borderWidth: 1,
-    borderRadius: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    minHeight: 90,
-    gap: 12,
-  },
-  newsAccent: {
-    width: 58,
-    height: 62,
-    backgroundColor: '#8E1616',
-    borderRadius: 9,
-  },
-  newsContent: {
-    flex: 1,
-  },
-  newsTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#171717',
-  },
-  newsDescription: {
-    fontSize: 11,
-    lineHeight: 16,
-    marginTop: 5,
-    color: '#555555',
-  },
-  newsChevron: {
-    fontSize: 25,
-    color: '#A80717',
+
+  pressed: {
+    opacity: 0.75,
   },
 });

@@ -21,6 +21,10 @@ export const applyOnlineSnapshot = async (userId: number, snapshot: SyncSnapshot
   views.set(userId, { profile: snapshot.profile, directory: projectDirectory(snapshot.directory), news: snapshot.news.filter((item) => !removed.has(item.id)), pendingCount: 0, conflictCount: 0, lastSync: new Date().toISOString() });
 };
 export const clearWebDashboard = (userId: number): void => { views.delete(userId); };
+
+export const clearTransientDashboard = (userId: number): void => {
+  clearWebDashboard(userId);
+};
 export const removeCachedNews = async (userId: number, newsId: string): Promise<void> => {
   const view = views.get(userId);
   if (view) views.set(userId, { ...view, news: view.news.filter((item) => item.id !== newsId) });

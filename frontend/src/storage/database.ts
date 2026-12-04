@@ -41,6 +41,11 @@ interface OutboxRow {
   base_version: number | null;
 }
 
+// Native SQLite data and pending operations must remain available offline.
+export const clearTransientDashboard = (_userId: number): void => {
+  // Native storage has no transient Web dashboard to clear.
+};
+
 export const initializeDatabase = async (userId: number): Promise<void> => {
   const db = await database(userId);
   await db.execAsync(`

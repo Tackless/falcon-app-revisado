@@ -216,7 +216,7 @@ test('normalizeFolioInput valida formato FLC-XXXX-XXXX', () => {
 });
 
 test('fetchComplaintCategories, createComplaint, fetchMyComplaints y trackComplaintByFolio consumen el contrato real', async () => {
-  const calls: Array<{ url: string; method: string; auth: string | null }> = [];
+  const calls: { url: string; method: string; auth: string | null }[] = [];
 
   await withMockedFetch(
     (async (input, init) => {

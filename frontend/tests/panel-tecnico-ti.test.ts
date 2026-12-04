@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import Module from 'node:module';
+import Module, { createRequire } from 'node:module';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -11,7 +11,8 @@ import {
 import { PILOT_ROLES, formatRoleLabel } from '../src/features/administration/model';
 import { DEFAULT_COMPLAINT_CATEGORIES, selectableComplaintCategories } from '../src/features/complaints/model';
 
-const rnw = require('react-native-web');
+const loadModule = createRequire(__filename);
+const rnw = loadModule('react-native-web');
 
 function withReactNativeWeb<T>(fn: () => T): T {
   const mod = Module as unknown as {
@@ -36,7 +37,7 @@ test('etiqueta visible de auditor es Administrador Técnico (TI) sin mostrar Aud
   assert.equal(PILOT_ROLES.some((item) => /\bauditor\b/i.test(item.label)), false);
 
   const MiPerfilScreen = withReactNativeWeb(
-    () => require('../src/screens/mi-perfil.screen').default as React.ComponentType<{
+    () => loadModule('../src/screens/mi-perfil.screen').default as React.ComponentType<{
       name: string;
       employeeNumber: string;
       role: string;
@@ -65,17 +66,17 @@ test('selectableComplaintCategories incluye categorías nuevas creadas en calien
 
 test('PanelTecnicoTiScreen y CatalogosPanel renderizan bloques de catálogos y bitácora con Administrador Técnico (TI)', () => {
   const mod = withReactNativeWeb(
-    () => require('../src/screens/panel-tecnico-ti.screen') as {
+    () => loadModule('../src/screens/panel-tecnico-ti.screen') as {
       default: React.ComponentType<{ token: string; isOnline: boolean }>;
       CatalogosPanel: React.ComponentType<{
-        categories: Array<{
+        categories: {
           id: number;
           code: string;
           name: string;
           active: boolean;
           createdAt: string;
           updatedAt: string;
-        }>;
+        }[];
         loading: boolean;
         saving: boolean;
         isOnline: boolean;

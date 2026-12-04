@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import Module from 'node:module';
+import Module, { createRequire } from 'node:module';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-const rnw = require('react-native-web');
+const loadModule = createRequire(__filename);
+const rnw = loadModule('react-native-web');
 
 function withReactNativeWeb<T>(fn: () => T): T {
   const mod = Module as unknown as {
@@ -24,8 +25,8 @@ function withReactNativeWeb<T>(fn: () => T): T {
 
 test('AreaComplaintsChart renderiza tarjeta nativa con barras proporcionales, porcentajes e indicador Alta/Crítica', () => {
   const AreaComplaintsChart = withReactNativeWeb(
-    () => require('../src/components/area-complaints-chart').default as React.ComponentType<{
-      byArea: Array<{ area: string; total: number; active: number; highOrCritical: number }> | undefined;
+    () => loadModule('../src/components/area-complaints-chart').default as React.ComponentType<{
+      byArea: { area: string; total: number; active: number; highOrCritical: number }[] | undefined;
       totalComplaints: number | undefined;
     }>,
   );
@@ -57,8 +58,8 @@ test('AreaComplaintsChart renderiza tarjeta nativa con barras proporcionales, po
 
 test('AreaComplaintsChart maneja estado vacío y no disponible sin fallar', () => {
   const AreaComplaintsChart = withReactNativeWeb(
-    () => require('../src/components/area-complaints-chart').default as React.ComponentType<{
-      byArea: Array<{ area: string; total: number; active: number; highOrCritical: number }> | undefined;
+    () => loadModule('../src/components/area-complaints-chart').default as React.ComponentType<{
+      byArea: { area: string; total: number; active: number; highOrCritical: number }[] | undefined;
       totalComplaints: number | undefined;
     }>,
   );

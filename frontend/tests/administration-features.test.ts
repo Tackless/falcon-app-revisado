@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 import {
   PILOT_ROLES,
   canChoosePilotRole,
@@ -7,6 +7,14 @@ import {
   validateCollaboratorForm,
   validateCreateCollaboratorForm,
 } from '../src/features/administration/model';
+
+import {
+  fetchAdminCollaborators,
+  createAdminCollaborator,
+  updateAdminCollaborator,
+  deactivateAdminCollaborator,
+  reactivateAdminCollaborator,
+} from '../src/api/client';
 
 const validForm = {
   name: 'Colaboradora de prueba',
@@ -148,15 +156,6 @@ test('conserva un rol heredado al editar una cuenta existente', () => {
   assert.equal(result.role, 'editor_noticias');
   assert.equal(canChoosePilotRole(result.role), true);
 });
-
-import { afterEach } from 'node:test';
-import {
-  fetchAdminCollaborators,
-  createAdminCollaborator,
-  updateAdminCollaborator,
-  deactivateAdminCollaborator,
-  reactivateAdminCollaborator,
-} from '../src/api/client';
 
 const previousFetch = globalThis.fetch;
 const previousApiUrl = process.env.EXPO_PUBLIC_API_URL;
@@ -303,7 +302,7 @@ test('edita colaborador mediante PUT sin modificar número de empleado', async (
 test('desactiva y reactiva colaboradores mediante PATCH', async () => {
   setupAdminApi();
 
-  const requests: Array<{ method: string; url: string }> = [];
+  const requests: { method: string; url: string }[] = [];
 
   globalThis.fetch = async (input, init) => {
     requests.push({

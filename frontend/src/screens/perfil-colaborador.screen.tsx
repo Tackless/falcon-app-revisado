@@ -1,15 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '../constants/colors';
 import type { Colaborador } from '../features/directory/model';
 
-type Props = { colaborador: Colaborador; onVolver: () => void };
+type Props = { colaborador: Colaborador };
 
-export default function PerfilColaboradorScreen({ colaborador, onVolver }: Props) {
+export default function PerfilColaboradorScreen({ colaborador }: Props) {
   return (
     <View style={[styles.pantalla, styles.contenido]}>
-      <Pressable onPress={onVolver} style={styles.volver} accessibilityRole="button">
-        <Text style={styles.textoVolver}>← Volver al Directorio</Text>
-      </Pressable>
       <Text style={styles.titulo}>Perfil del colaborador</Text>
       <View style={styles.tarjetaPerfil}>
         <View style={styles.avatar}><Text style={styles.iniciales}>{colaborador.iniciales}</Text></View>
@@ -46,18 +43,6 @@ const styles = StyleSheet.create({
   contenido: {
     padding: 16,
     paddingBottom: 32,
-  },
-  volver: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 18,
-    paddingVertical: 7,
-  },
-  textoVolver: {
-    color: COLORS.primary,
-    fontSize: 13,
-    fontWeight: '700',
   },
   titulo: {
     color: COLORS.text,

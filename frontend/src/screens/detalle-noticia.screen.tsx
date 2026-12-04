@@ -24,7 +24,6 @@ type Props = {
   noticia: NewsItem;
   canEdit: boolean;
   isOnline: boolean;
-  onVolver: () => void;
   onEditarNoticia: (id: string, input: NewsFormInput) => Promise<NewsItem>;
   onRetirarNoticia: (id: string) => Promise<void>;
 };
@@ -33,7 +32,6 @@ export default function DetalleNoticiaScreen({
   noticia,
   canEdit,
   isOnline,
-  onVolver,
   onEditarNoticia,
   onRetirarNoticia,
 }: Props) {
@@ -122,14 +120,6 @@ export default function DetalleNoticiaScreen({
 
   return (
     <View style={[styles.pantalla, styles.contenido]}>
-      <Pressable
-        onPress={onVolver}
-        style={styles.volver}
-        accessibilityRole="button"
-      >
-        <Text style={styles.textoVolver}>← Volver a Noticias</Text>
-      </Pressable>
-
       <View style={styles.barraEncabezado}>
         <Text style={styles.encabezado}>Detalle de noticia</Text>
         {canEdit && (
@@ -294,18 +284,6 @@ const styles = StyleSheet.create({
   contenido: {
     padding: 16,
     paddingBottom: 32,
-  },
-  volver: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    paddingVertical: 8,
-    marginBottom: 15,
-  },
-  textoVolver: {
-    color: COLORS.primary,
-    fontSize: 13,
-    fontWeight: '700',
   },
   barraEncabezado: {
     flexDirection: 'row',
