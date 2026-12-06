@@ -42,3 +42,9 @@ La evidencia y atribuciones históricas del equipo se conservan en [integración
 - `docker compose config --quiet` pasó para ambas modalidades con valores ficticios, sin iniciar contenedores ni conectarse a bases.
 - Las migraciones 001–005 tienen el mismo texto que en la copia anterior, normalizando finales de línea; 006 está añadida. El ejecutor registra nombres, no checksums. No se ejecutó ninguna migración.
 - `npm ci` terminó en ambos proyectos; npm avisó de scripts de instalación pendientes de autorización. No se aprobaron scripts ni se cambiaron dependencias.
+
+## Seguimiento incremental de Emiliano
+
+Las referencias remotas consultadas mantienen `main` de Tackless en `a2129dd`. El repositorio anterior avanzó con `354bea284ffa7a8f14ba236086d1660e3ea3b72c` (gráfica por área) y `47c4a5a9a5341854de809ea078419fd7054ac7fd` (catálogos y rol técnico), integrados en `7ed0f69aa884acb2d0f4e0eb3b0259beb70547a7`; en Tackless están presentes con adaptaciones de interfaz. `feature/noticias-frontend-oficial` avanzó a `8d73cceb8c22927fc157c77afc58c1b9bac36595` mediante merge de PR #8, cuyo commit funcional `bcae9b4` ya se auditó. La solución de descarga por ticket público de esa fuente está superada por el PDF autenticado. El detalle de archivos y trazabilidad figura en [integración](../README_INTEGRACION_FALCON.md#integración-de-contribuciones-recientes-de-emiliano).
+
+Validación puntual: backend 5 PASS / 0 FAIL y frontend 6 PASS / 0 FAIL con dobles de prueba; no sustituye PostgreSQL real ni pruebas físicas. El campo `byArea.active` no incluye `RESOLVED`, aunque la agrupación visual de estados presenta `RESOLVED` dentro de «En revisión»; confirmar la semántica antes de usar ambas cifras como equivalentes.

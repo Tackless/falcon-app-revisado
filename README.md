@@ -41,5 +41,6 @@ Para levantar la API mediante **Docker local** o usar una base PostgreSQL separa
 - [Manual técnico](docs/MANUAL_TECNICO_FALCON.md): componentes, contratos, permisos y operación.
 - [Manual de usuario](docs/MANUAL_USUARIO_FALCON.md): uso de pantallas según el rol.
 - [Índice de toda la documentación](docs/README.md): mapa de guías vigentes e históricas.
+- [Plan de pruebas de usuario](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md): escenarios separados para Android y Web.
 
 Swagger y OpenAPI están disponibles en `/docs` y `/openapi.json` cuando la API está activa. La conectividad Expo Web a Render fue reportada como funcional; siguen pendientes las pruebas físicas Android/iOS, la persistencia (Fase 9) y A/B/C. La demo académica no equivale a producción empresarial.
