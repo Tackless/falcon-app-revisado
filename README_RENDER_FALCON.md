@@ -1,5 +1,8 @@
 # FALCÓN en Render: demo activa y administración segura
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 Render es una plataforma que puede construir y ejecutar servicios conectados a GitHub. Para FALCÓN, `render.yaml` propone un servicio web gratuito con `backend/Dockerfile` y una PostgreSQL demo independiente. Render **no ejecuta Docker Compose**. **Estado confirmado por Emiliano (30 de noviembre de 2026):** servicio `falcon-api-demo` activo en `integration/falcon-unified-api`, despliegue `061c0d1` marcado **Live**, y base `falcon_render_demo` con migraciones **001–005** aplicadas. La evidencia de consola muestra 20 usuarios activos, 5 categorías nuevas, 10 noticias (8 activas), 20 reportes y 15 eventos de auditoría. Se trata de datos sintéticos. El inicializador para bases vacías, el proxy y TLS interno no se han validado de forma independiente; las pruebas de persistencia y dispositivos siguen pendientes. Nunca uses datos reales.
 
 ## Uso rápido: conectar Expo sin Docker
@@ -17,7 +20,7 @@ El arranque en frío puede tardar alrededor de un minuto. Si falla, verifica con
 ## 1. Revisar antes de crear recursos
 
 1. Consulta planes y límites en [Render Free](https://render.com/docs/free) y precios en la cuenta. El servicio gratuito se suspende tras 15 minutos sin tráfico; el disco del servicio es efímero. PostgreSQL gratuito tiene 1 GB, caduca a los 30 días y tiene un periodo de gracia de 14 días antes de borrarse. Las cuotas pueden cambiar o generar cargos: verifica antes de aceptar.
-2. Confirma autorización, repositorio y rama en Render. El blueprint **no define `branch`**: Render utiliza la rama del blueprint cuando el servicio usa el mismo repositorio; comprueba **Settings → Branch** y **Auto-Deploy** del servicio existente. La captura del servicio muestra que ahora utiliza **`integration/falcon-unified-api`** y que el merge del PR #18 originó un despliegue. Confirma el ajuste de **Auto-Deploy** con Emiliano antes de nuevos merges: una actualización de la rama puede reconstruir la API incluso si sólo cambia documentación. [Ramas y despliegue automático](https://render.com/docs/deploys).
+2. Confirma autorización, repositorio y rama en Render. El blueprint **no define `branch`**: Render utiliza la rama del blueprint cuando el servicio usa el mismo repositorio; comprueba **Settings → Branch** y **Auto-Deploy** del servicio existente. La captura histórica del servicio mostraba que utilizaba **`integration/falcon-unified-api`** y que el merge del PR #18 originó un despliegue. Confirma el ajuste de **Auto-Deploy** con Emiliano antes de nuevos merges: una actualización de la rama puede reconstruir la API incluso si sólo cambia documentación. [Ramas y despliegue automático](https://render.com/docs/deploys).
 3. Confirma que el código de la rama elegida contiene `render.yaml` y `backend/Dockerfile`. En Render, conecta GitHub y utiliza **New → Blueprint**, selecciona repositorio y rama, revisa el plan y recursos antes de confirmar. No crees recursos sólo para validar esta guía.
 
 ## 2. Variables de la API
@@ -56,7 +59,7 @@ No subas archivos `.env`, URL con credenciales, contraseñas ni tokens. La base 
    powershell -NoProfile -ExecutionPolicy Bypass -File .\initialize-render-demo.ps1
    ```
 
-   Pide host externo exacto, URL externa completa oculta, contraseña sintética y confirmación `AUTORIZAR_DEMO`. Verifica hostname, certificado TLS, identidad y base vacía; aplica 001–005 y datos sintéticos en una transacción, y verifica conteos. Esta inserción demo ocurre solo al ejecutar expresamente el inicializador; el arranque del servicio no ejecuta migraciones ni seed. Si falla, detente; no difundas la URL. Para nuevos cambios posteriores usa migraciones incrementales revisadas: este inicializador **no** se debe repetir sobre una base con tablas. No hay un procedimiento de actualización remota posterior validado todavía.
+   Pide host externo exacto, URL externa completa oculta, contraseña sintética y confirmación `AUTORIZAR_DEMO`. Verifica hostname, certificado TLS, identidad y base vacía; aplica 001–006 y datos sintéticos en una transacción, y verifica conteos. Esta inserción demo ocurre solo al ejecutar expresamente el inicializador; el arranque del servicio no ejecuta migraciones ni seed. Si falla, detente; no difundas la URL. Para nuevos cambios posteriores usa migraciones incrementales revisadas: este inicializador **no** se debe repetir sobre una base con tablas. No hay un procedimiento de actualización remota posterior validado todavía.
 3. En Render, retira inmediatamente la regla temporal y comprueba que el acceso externo quede restringido. No se requiere abrir PostgreSQL local.
 
 ### Actualización de una base existente

@@ -1,5 +1,8 @@
 # Proyecto FALCÓN
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 FALCÓN es una demostración académica de comunicación interna con directorio, perfiles, Noticias, reportes identificados y panel administrativo. No es una implementación empresarial productiva. Consulta la rama oficial antes de preparar una demo.
 
 ## Funciones y arquitectura
@@ -13,19 +16,19 @@ Tres capas: **Expo/React Native SDK 57 → API Express/TypeScript → PostgreSQL
 
 ## Inicio rápido: Expo con Render (sin Docker)
 
-La API de demostración está activa en [Render](https://falcon-api-demo.onrender.com/health), con PostgreSQL y migraciones 001–005 verificadas por Emiliano. **No necesitas iniciar Docker ni la base local.** Con Git, Node.js 24 y npm 11, abre PowerShell en la carpeta donde quieras descargar FALCÓN y copia:
+La API de demostración anterior se documentó en [Render](https://falcon-api-demo.onrender.com/health), con PostgreSQL y migraciones 001–005 reportadas por Emiliano; la compatibilidad con el repositorio revisado y 006 requiere confirmación. **No necesitas iniciar Docker ni la base local.** Con Git, Node.js 24 y npm 11, abre PowerShell en la carpeta donde quieras descargar FALCÓN y copia:
 
 ```powershell
-git clone https://github.com/AraHdzRey/falcon-app.git
-Set-Location falcon-app
-git switch integration/falcon-unified-api
+git clone https://github.com/Tackless/falcon-app-revisado.git
+Set-Location falcon-app-revisado
+git switch main
 Set-Location frontend
 npm ci
 $env:EXPO_PUBLIC_API_URL = 'https://falcon-api-demo.onrender.com'
 npx expo start --web --clear
 ```
 
-Si ya tienes el repositorio, **no lo clones otra vez**: revisa `git status --short`, entra a `integration/falcon-unified-api`, ejecuta `git pull --ff-only origin integration/falcon-unified-api` y sigue el [instructivo Expo completo](INSTRUCTIVO_EXPO_RENDER.md). Para Android/iOS usa `npx expo start --clear` en lugar del último comando y Expo Go compatible con SDK 57.
+Si ya tienes el repositorio, **no lo clones otra vez**: revisa `git status --short`, entra a `main`, ejecuta `git pull --ff-only origin main` y sigue el [instructivo Expo completo](INSTRUCTIVO_EXPO_RENDER.md). Para Android/iOS usa `npx expo start --clear` en lugar del último comando y Expo Go compatible con SDK 57.
 
 Para levantar la API mediante **Docker local** o usar una base PostgreSQL separada, sigue la [guía Docker](README_DEMO_FALCON.md). La demo de Render no utiliza Compose. No subas secretos al repositorio.
 ## Documentación

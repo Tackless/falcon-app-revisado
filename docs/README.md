@@ -1,5 +1,8 @@
 # Documentación FALCÓN
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](INSTALACION_REVISADA.md), la [auditoría](AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 [Índice principal](../README.md) · [Guía de Render](../README_RENDER_FALCON.md) · [Manual técnico](MANUAL_TECNICO_FALCON.md) · [Manual de usuario](MANUAL_USUARIO_FALCON.md)
 
 Este archivo es el mapa de la documentación del repositorio. No es necesario
@@ -58,7 +61,7 @@ para trazabilidad, pero no sustituyen Swagger ni `/openapi.json`.
 | [`audit/FALCON_ENDPOINT_MATRIX.md`](audit/FALCON_ENDPOINT_MATRIX.md) | REFERENCIA | Matriz de endpoints de ramas antiguas y Fases 0.9/1.0; no incluye los módulos completos de Fase 1.1. |
 | [`audit/FALCON_SERVICE_CONNECTIONS.md`](audit/FALCON_SERVICE_CONNECTIONS.md) | REFERENCIA | Compara puertos y conexiones históricas, incluido el experimento aislado de noticias. |
 | [`collaboration/README_DATABASE_ADAPTATION_GUIDE.md`](collaboration/README_DATABASE_ADAPTATION_GUIDE.md) | ACTUAL | Guía para adaptar ramas, tablas y módulos anteriores al modelo canónico sin duplicar arquitectura. |
-| [`database/DATABASE_MODEL.md`](database/DATABASE_MODEL.md) | HISTÓRICO | Inventario histórico de 001–003; consulta 001–005 en el manual técnico actual. |
+| [`database/DATABASE_MODEL.md`](database/DATABASE_MODEL.md) | HISTÓRICO | Inventario histórico de 001–003; consulta 001–006 en el manual técnico actual. |
 | [`database/DUMMY_DATA.md`](database/DUMMY_DATA.md) | ACTUAL | Describe el dataset sintético, su privacidad y el uso seguro de `DEMO_PASSWORD`. |
 | [`database/FALCON_DATABASE_AUDIT.md`](database/FALCON_DATABASE_AUDIT.md) | HISTÓRICO | Auditoría del 14-11-2026 previa a la migración 003; sus brechas ya no definen el estado actual. |
 | [`database/PHASE_1_0_DATABASE_REPORT.md`](database/PHASE_1_0_DATABASE_REPORT.md) | HISTÓRICO | Reporte de implementación y validación de la base reproducible de Fase 1.0. |

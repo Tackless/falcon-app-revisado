@@ -1,5 +1,8 @@
 # FALCÓN — Integración, evidencia y pendientes
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 [Índice principal](README.md) · [Guía Render](README_RENDER_FALCON.md) · [Manual técnico](docs/MANUAL_TECNICO_FALCON.md)
 
 Este documento describe las etapas integradas en `integration/falcon-unified-api`.
@@ -30,7 +33,7 @@ Presentación: React Native / Expo SDK 57
        ↓ HTTP + JWT Bearer
 Negocio:     API única Express + TypeScript; reglas, roles y auditoría
        ↓ repositorios / consultas parametrizadas
-Datos:       PostgreSQL; migraciones 001–005 y esquema canónico
+Datos:       PostgreSQL; migraciones 001–006 y esquema canónico
 ```
 
 El dispositivo no se conecta directamente a PostgreSQL. Para el entorno local,
@@ -213,7 +216,7 @@ completas. Ninguna actualización se aplicó ni se afirma que todas las cadenas
 dejen de estar afectadas.
 
 
-## Fase 8: administración y auditoría (en revisión)
+## Fase 8: administración y auditoría (histórico)
 
 La rama de revisión adapta el trabajo de Araceli (`9bcc566`, `90f1faa`, `aa31389`, `46e3fe4`) a la API canónica sin integrar las migraciones ni el sistema de tickets heredados. Incorpora la gestión de colaboradores y una vista de auditoría con sesión, además de invalidar sesiones al cambiar roles y serializar operaciones administrativas.
 

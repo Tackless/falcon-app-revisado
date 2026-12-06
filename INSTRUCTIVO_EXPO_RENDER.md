@@ -1,5 +1,8 @@
 # FALCÓN — Expo SDK 57 con Render (copiar y pegar)
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 Esta es la forma **más rápida** de abrir FALCÓN. La API y PostgreSQL ya están en Render: **no hace falta levantar Docker, PostgreSQL ni el backend** en tu computadora.
 
 **Demo del equipo:** <https://falcon-api-demo.onrender.com/health>. Emiliano confirmó el servicio en `integration/falcon-unified-api` y la aplicación de las migraciones **001–005** a `falcon_render_demo` el 30 de noviembre de 2026. La prueba en Web fue reportada como funcional; las pruebas físicas Android/iOS y la persistencia de cierre/reapertura aún son pendientes de equipo.
@@ -11,8 +14,8 @@ Esta es la forma **más rápida** de abrir FALCÓN. La API y PostgreSQL ya está
 Si **no** lo descargaste todavía, abre PowerShell en la carpeta donde lo quieras guardar y copia:
 
 ```powershell
-git clone https://github.com/AraHdzRey/falcon-app.git
-Set-Location falcon-app
+git clone https://github.com/Tackless/falcon-app-revisado.git
+Set-Location falcon-app-revisado
 ```
 
 Si **ya** tienes el repositorio, simplemente abre PowerShell **dentro de su carpeta principal**. Antes de cambiar de rama, comprueba que no tienes cambios sin guardar:
@@ -28,8 +31,8 @@ Si aparecen archivos modificados, consérvalos y consulta al equipo antes de cam
 **Copia el bloque completo desde la carpeta principal `falcon-app`:**
 
 ```powershell
-git switch integration/falcon-unified-api
-git pull --ff-only origin integration/falcon-unified-api
+git switch main
+git pull --ff-only origin main
 Set-Location frontend
 npm ci
 $env:EXPO_PUBLIC_API_URL = 'https://falcon-api-demo.onrender.com'
@@ -43,15 +46,15 @@ Se abrirá el navegador, normalmente en `http://localhost:8081`. Inicia sesión 
 **Alternativa al paso 2.** Cierra el proceso Web con `Ctrl+C`, vuelve a la carpeta principal del repositorio y copia:
 
 ```powershell
-git switch integration/falcon-unified-api
-git pull --ff-only origin integration/falcon-unified-api
+git switch main
+git pull --ff-only origin main
 Set-Location frontend
 npm ci
 $env:EXPO_PUBLIC_API_URL = 'https://falcon-api-demo.onrender.com'
 npx expo start --clear
 ```
 
-Escanea el QR con Expo Go compatible (Android) o con la cámara/Expo Go (iOS). Teléfono y laptop deben poder comunicarse para cargar Metro; **la API sí está en Internet**, no en tu computadora. Si la red impide acceder a Metro, consulta la opción de túnel de Expo; el túnel no resuelve conexiones con una API local inaccesible.
+Escanea el QR con Expo Go compatible (Android) o con la cámara/Expo Go (iOS). Teléfono y laptop deben poder comunicarse para cargar Metro; **la API debe estar disponible en Internet**, no en tu computadora. Si la red impide acceder a Metro, consulta la opción de túnel de Expo; el túnel no resuelve conexiones con una API local inaccesible.
 
 ## 4. Comprobar que Render está activo
 
@@ -69,7 +72,7 @@ En el plan gratuito, la primera petición puede tardar alrededor de un minuto al
 2. `TI005` (editor): crear, editar y retirar una noticia ficticia.
 3. `TI002` (colaborador): consultar Noticias, enviar un reporte identificado y seguir su folio.
 4. Cierra y vuelve a abrir la app; verifica que los cambios siguen disponibles. **Esta prueba de persistencia (Fase 9) sigue pendiente de validación formal.**
-5. `TI006` (auditor): únicamente los eventos y campos técnicos autorizados por la API, sin acceso general a datos confidenciales de quejas.
+5. `TI006` (auditor / administrador técnico): acceso al panel de categorías y eventos técnicos autorizados; sin acceso general a quejas. Confirme la cuenta en su entorno.
 
 Los datos son **sintéticos**. Web funciona **en línea**, sin SQLite/outbox offline, y la sesión se pierde al recargar. Android/iOS mantienen su flujo offline para las operaciones admitidas; aún requieren pruebas físicas. La descarga PDF requiere JWT y permisos; el flujo Web usa un archivo temporal. El backend valida los roles aunque no se muestre un botón.
 
