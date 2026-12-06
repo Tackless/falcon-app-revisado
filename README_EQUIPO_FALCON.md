@@ -1,8 +1,11 @@
 # FALCÓN — GUÍA OBLIGATORIA PARA TODO EL EQUIPO
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 > [Índice principal](README.md) · [Demo y Docker](README_DEMO_FALCON.md) · [Render](README_RENDER_FALCON.md) · [Manual de usuario](docs/MANUAL_USUARIO_FALCON.md)
 
-La rama oficial es `integration/falcon-unified-api`; verifica el estado y la rama de despliegue antes de publicar. Web funciona sólo en línea; Android/iOS conservan SQLite/outbox para operaciones admitidas. La base demo de Render es independiente de `falcon_db` local.
+La rama oficial es `main`; verifica el estado y la rama de despliegue antes de publicar. Web funciona sólo en línea; Android/iOS conservan SQLite/outbox para operaciones admitidas. La base demo de Render es independiente de `falcon_db` local.
 
 Este documento explica de forma directa cómo trabajar en Proyecto FALCÓN.
 
@@ -11,7 +14,7 @@ Antes de modificar código, base de datos, frontend o backend, leer este archivo
 > [!IMPORTANT]
 > Para el estado de las etapas 1–7 y fases 9–15, pruebas y pendientes consulta
 > [README_INTEGRACION_FALCON.md](README_INTEGRACION_FALCON.md). La integración
-> se revisa mediante PR hacia `integration/falcon-unified-api`; comprueba el
+> se revisa mediante PR hacia `main`; comprueba el
 > HEAD remoto antes de iniciar trabajo nuevo.
 
 El buzón actual recibe reportes **identificados** desde la sesión. Un usuario
@@ -45,7 +48,7 @@ buzón siguen pendientes. Las 72 horas del dashboard son provisionales; el calen
 La rama base actual es:
 
 ```text
-integration/falcon-unified-api
+main
 ```
 
 TODOS los trabajos nuevos deben partir de esta rama.
@@ -73,8 +76,8 @@ Antes de programar:
 
 ```bash
 git fetch origin
-git switch integration/falcon-unified-api
-git pull origin integration/falcon-unified-api
+git switch main
+git pull --ff-only origin main
 ```
 
 Después crear TU rama:
@@ -647,7 +650,7 @@ Un servicio separado sólo se implementará si existe una decisión técnica con
 
 NO lo borres.
 
-NO lo mezcles tú mismo con `integration/falcon-unified-api`.
+NO lo mezcles tú mismo con `main`.
 
 Primero súbelo a una rama claramente identificada.
 
@@ -673,15 +676,15 @@ Se revisará el diff y se migrará únicamente lo necesario.
 Clonar:
 
 ```bash
-git clone https://github.com/AraHdzRey/falcon-app.git
-cd falcon-app
+git clone https://github.com/Tackless/falcon-app-revisado.git
+cd falcon-app-revisado
 ```
 
 Cambiar a la rama oficial:
 
 ```bash
-git switch integration/falcon-unified-api
-git pull
+git switch main
+git pull --ff-only origin main
 ```
 
 ---
@@ -906,7 +909,7 @@ debe afirmar un valor exacto sin verificar primero el código.
 Siempre:
 
 ```text
-integration/falcon-unified-api
+main
             │
             ▼
 feature/mi-funcionalidad
@@ -927,7 +930,7 @@ Pull Request
 revisión
             │
             ▼
-integration/falcon-unified-api
+main
 ```
 
 ---
@@ -937,8 +940,8 @@ integration/falcon-unified-api
 Ejecutar:
 
 ```bash
-git switch integration/falcon-unified-api
-git pull origin integration/falcon-unified-api
+git switch main
+git pull --ff-only origin main
 git switch -c feature/mi-trabajo
 ```
 
@@ -987,7 +990,7 @@ hacia la rama oficial sin revisión.
 No hacer push directo sobre:
 
 ```text
-integration/falcon-unified-api
+main
 ```
 
 ---
@@ -1194,7 +1197,7 @@ Debe dejar clara la separación entre presentación, lógica de negocio y datos.
 ## ¿Cuál es la rama oficial?
 
 ```text
-integration/falcon-unified-api
+main
 ```
 
 ---

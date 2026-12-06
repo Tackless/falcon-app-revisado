@@ -1,5 +1,8 @@
 # Manual de usuario FALCÓN
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](INSTALACION_REVISADA.md), la [auditoría](AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 [Índice principal](../README.md) · [Demo y Docker](../README_DEMO_FALCON.md) · [Render](../README_RENDER_FALCON.md)
 
 **Versión:** etapas 1–7 y fases 9–15 en la rama canónica. Es una demostración académica; las pruebas físicas Android/iOS, persistencia y A/B/C siguen pendientes. Para instalar el entorno consulte la [guía de demo](../README_DEMO_FALCON.md).
@@ -62,3 +65,7 @@ Para instalar Expo SDK 57 y elegir Render o Docker local, consulta el [instructi
 En el panel administrativo, el total y las categorías resumen los reportes existentes. «En revisión» incluye casos atendidos pendientes de cierre formal. La primera respuesta muestra «Sin datos suficientes» cuando no se registró su fecha. El plazo de 72 horas es provisional: cuenta lunes a viernes de 09:00 a 18:00 en Ciudad de México, sin festivos hasta que se configure el calendario aprobado. No representa cumplimiento definitivo de un SLA.
 
 Para usar el dashboard, inicie sesión como administrador y abra Inicio. Puede actualizar indicadores y usar los accesos a Noticias, Falcón te escucha, Directorio y Mi perfil. Si falta conexión o la sesión expiró, siga el aviso mostrado y vuelva a intentar cuando corresponda.
+
+## Panel técnico de categorías
+
+El rol `auditor`, mostrado como Administrador Técnico (TI), tiene un panel para listar, crear, editar y activar o desactivar categorías cuando el backend autoriza la operación. El administrador puede consultar el catálogo; la API requiere `auditor` para modificarlo. La bandeja general y sus PDF requieren `administrador`. La verificación física de estos flujos está pendiente.

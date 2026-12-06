@@ -1,9 +1,12 @@
 # Manual técnico FALCÓN
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](INSTALACION_REVISADA.md), la [auditoría](AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 [Índice principal](../README.md) · [Demo y Docker](../README_DEMO_FALCON.md) · [Render](../README_RENDER_FALCON.md)
 
 **Versión:** etapas 1–7 y fases 9–15 · **Alcance:** desarrollo y demo académica con datos sintéticos, no producción empresarial.
-La rama canónica es `integration/falcon-unified-api`; verifique su HEAD antes de preparar el entorno. La guía histórica solicitada `FALCON_Manual_Instalacion_Paso_a_Paso_Equipo(2).docx` no se encontró; no se usó como fuente.
+La rama anunciada del nuevo repositorio es `main`; verifique su HEAD antes de preparar el entorno. La guía histórica solicitada `FALCON_Manual_Instalacion_Paso_a_Paso_Equipo(2).docx` no se encontró; no se usó como fuente.
 
 ## Arquitectura
 
@@ -13,7 +16,7 @@ Presentación: Expo 57 / React Native — Android, iOS y Web
                     ↓ HTTP + JWT Bearer
 Negocio: Express + TypeScript — autenticación, roles, módulos y auditoría
                     ↓ repositorios PostgreSQL
-Datos: PostgreSQL 18 — esquema canónico y migraciones 001–005
+Datos: PostgreSQL 18 — esquema canónico y migraciones 001–006
 ```
 
 El teléfono no se conecta directamente a PostgreSQL. Docker ofrece API y base aislada o API conectada a PostgreSQL local. Render aloja una API y una base demo independiente y sintética, según evidencia compartida por Emiliano el 30 de noviembre de 2026; sus controles de proxy/TLS requieren revisión independiente.
@@ -110,7 +113,7 @@ El filtro agrupado realiza dos solicitudes usando los valores internos admitidos
 
 `005_complaint_categories.sql` inserta cinco códigos nuevos sin modificar los anteriores ni reasignar reportes. El frontend sólo presenta categorías nuevas activas confirmadas por `GET /complaint-categories`; los históricos siguen mostrando su nombre original. La API conserva los códigos antiguos para clientes anteriores. Antes de distribuir el frontend, aplicar la migración mediante el procedimiento autorizado de cada entorno y verificar el catálogo. No se alteran roles ni se ejecuta seed automáticamente.
 
-El inicializador Render enumera explícitamente 001–005 en orden y verifica el número registrado. La prueba automatizada utiliza llamadas simuladas, sin conexión ni ejecución SQL; la inicialización en Render real sigue pendiente. Su ejecución explícita para una base demo vacía también inserta datos sintéticos. El arranque de la API no ejecuta migraciones ni seed. Esta actualización documental no modificó Render; Emiliano confirmó por separado la aplicación de 005 en la base demo.
+El inicializador Render enumera explícitamente 001–006 en orden y verifica el número registrado. La prueba automatizada utiliza llamadas simuladas, sin conexión ni ejecución SQL; la inicialización en Render real sigue pendiente. Su ejecución explícita para una base demo vacía también inserta datos sintéticos. El arranque de la API no ejecuta migraciones ni seed. Esta actualización documental no modificó Render; Emiliano confirmó por separado la aplicación de 005 en la base demo.
 
 ## Folios y seguimiento
 
@@ -126,3 +129,7 @@ Para instalar Expo SDK 57 y elegir Render o Docker local, consulta el [instructi
 Para el plazo provisional, el servidor cuenta 72 horas desde `creado_en` entre 09:00 y 18:00, lunes a viernes, con zona `America/Mexico_City`; excluye fechas `YYYY-MM-DD` en `FALCON_BUSINESS_HOLIDAYS`, separadas por comas. Un valor inválido produce error; vacío no excluye festivos. Ejemplo sintáctico para pruebas: `FALCON_BUSINESS_HOLIDAYS=2026-12-01`; no representa un festivo aprobado. El vencimiento exacto se considera dentro del plazo. `CLOSED` se excluye, mientras `RESOLVED` permanece activo hasta el cierre formal. No se guarda el resumen en SQLite ni se afirma cumplimiento de SLA. Las pruebas de calendario usan fechas inyectadas; las pruebas físicas quedan pendientes.
 
 La implementación actual recorre días de forma síncrona y tiene un hallazgo de rendimiento pendiente de optimización. Compose y `render.yaml` no transmiten automáticamente `FALCON_BUSINESS_HOLIDAYS`; definirla en la computadora anfitriona no basta para que el contenedor la reciba. No hay un calendario corporativo confirmado. El cambio de cálculo y configuración está fuera de esta actualización documental.
+
+## Catálogos técnicos y migración 006
+
+`006_technical_admin_catalogs.sql` actualiza el nombre visible del rol `auditor`; no crea un rol nuevo. `GET /admin/complaint-categories` admite auditor o administrador; `POST` y `PATCH` requieren auditor. Los permisos de reportes/PDF y dashboard siguen reservados a administrador. Compruebe JWT y rol vigente en la API. La aplicación de 006 en Render no está verificada.

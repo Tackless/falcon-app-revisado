@@ -1,5 +1,8 @@
 # FALCÓN — Integración, evidencia y pendientes
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 [Índice principal](README.md) · [Guía Render](README_RENDER_FALCON.md) · [Manual técnico](docs/MANUAL_TECNICO_FALCON.md)
 
 Este documento describe las etapas integradas en `integration/falcon-unified-api`.
@@ -30,7 +33,7 @@ Presentación: React Native / Expo SDK 57
        ↓ HTTP + JWT Bearer
 Negocio:     API única Express + TypeScript; reglas, roles y auditoría
        ↓ repositorios / consultas parametrizadas
-Datos:       PostgreSQL; migraciones 001–005 y esquema canónico
+Datos:       PostgreSQL; migraciones 001–006 y esquema canónico
 ```
 
 El dispositivo no se conecta directamente a PostgreSQL. Para el entorno local,
@@ -213,7 +216,7 @@ completas. Ninguna actualización se aplicó ni se afirma que todas las cadenas
 dejen de estar afectadas.
 
 
-## Fase 8: administración y auditoría (en revisión)
+## Fase 8: administración y auditoría (histórico)
 
 La rama de revisión adapta el trabajo de Araceli (`9bcc566`, `90f1faa`, `aa31389`, `46e3fe4`) a la API canónica sin integrar las migraciones ni el sistema de tickets heredados. Incorpora la gestión de colaboradores y una vista de auditoría con sesión, además de invalidar sesiones al cambiar roles y serializar operaciones administrativas.
 
@@ -261,3 +264,18 @@ El plazo provisional de 72 horas parte de `creado_en`, cuenta lunes a viernes de
 | 14–15 | Dashboard agregado y 72 horas hábiles | PostgreSQL temporal y calendario probados; plazo provisional, rendimiento y pruebas físicas pendientes. |
 
 La integración conserva atribuciones de Ara, Emiliano y Antonio en los commits y en la tabla anterior. La validación automatizada no sustituye pruebas físicas ni confirma el estado de Render.
+
+## Integración de contribuciones recientes de Emiliano
+
+Comparación efectuada contra `Tackless/falcon-app-revisado` `main` en `a2129dd1e1c1b584a9d98ac5715797280342aa78`, con referencias actualizadas del repositorio anterior. Las fechas son del commit, no una prueba de su fecha de publicación. No se ha fusionado código histórico durante esta revisión.
+
+| Rama anterior | SHA y autor | Cambio | Estado en Tackless y evidencia |
+| --- | --- | --- | --- |
+| `feat/examen-8dic` | `354bea284ffa7a8f14ba236086d1660e3ea3b72c`, EmilianoIP, 2026-12-01 15:03 -06:00 | Gráfica de reportes por área, contrato `byArea`, agregación SQL y pruebas. | **ADAPTADO**: componente y varios tests son idénticos; la pantalla del dashboard se rediseñó. SQL, tipos, OpenAPI y pruebas están presentes en la versión posterior de la rama. |
+| `feat/examen-8dic` | `47c4a5a9a5341854de809ea078419fd7054ac7fd`, EmilianoIP, 2026-12-01 15:54 -06:00 | Etiqueta del rol `auditor`, migración 006, catálogos, auditoría y panel técnico. | **ADAPTADO**: 21 de 24 archivos coinciden con el commit al normalizar finales de línea; `App.tsx`, Inicio y un test difieren por el rediseño y adaptación de pruebas. Rutas y migración comprobadas en `main`. |
+| `integration/falcon-unified-api` | `7ed0f69aa884acb2d0f4e0eb3b0259beb70547a7`, EmilianoIP, 2026-12-01 16:02 -06:00 | Merge de `feat/examen-8dic` en el repositorio anterior. | **CAMBIO SIN IMPACTO ADICIONAL IDENTIFICADO**: los dos commits anteriores están en esa integración. No se atribuye a Tackless el mismo merge: los historiales no demuestran esa relación. |
+| `feature/noticias-frontend-oficial` | `8d73cceb8c22927fc157c77afc58c1b9bac36595`, Ara, 2026-12-01 16:30 -06:00 | Merge de PR #8; incorpora `bcae9b45ea942d486e79f60ef6ec724d48b1bce2` de Emiliano, ya auditado. | **ADAPTADO / SUPERADO**: pantallas de reportes existen en Tackless y el PDF usa autenticación Bearer; no se recupera el ticket público antiguo. El merge no es una nueva autoría funcional de Emiliano. |
+
+La gráfica agrupa por área con respaldo para históricos; su campo `active` cuenta únicamente `RECEIVED` y `UNDER_REVIEW`, mientras la etiqueta visual «En revisión» agrupa también `RESOLVED`. Son definiciones diferentes que deben explicarse y validarse funcionalmente; no cambiar la consulta sin decisión. La fecha de primera respuesta y las pruebas físicas de persistencia siguen pendientes.
+
+Pruebas específicas en esta revisión: backend 5 PASS y frontend 6 PASS, sin PostgreSQL real. Los resultados anteriores de las suites completas se conservan en la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md). Las 38 comprobaciones manuales anunciadas no cuentan como verificadas sin evidencia individual.

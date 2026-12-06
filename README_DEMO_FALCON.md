@@ -1,5 +1,8 @@
 # FALCÓN — GUÍA DE DEMOSTRACIÓN Y ARRANQUE COMPLETO
 
+> **Repositorio revisado:** `Tackless/falcon-app-revisado`, rama `main` (referencia auditada `a2129dd`). Consulte la [instalación vigente](docs/INSTALACION_REVISADA.md), la [auditoría](docs/AUDITORIA_REPOSITORIO_REVISADO.md) y el [plan de pruebas](docs/PLAN_PRUEBAS_USUARIO_REVISADO.md). Las afirmaciones sobre el despliegue anterior son históricas; la rama de Render y la aplicación de 006 deben confirmarse.
+
+
 [Índice principal](README.md) · [Render](README_RENDER_FALCON.md) · [Manual técnico](docs/MANUAL_TECNICO_FALCON.md)
 
 Esta guía permite levantar una copia funcional de FALCÓN desde Git en una
@@ -128,18 +131,18 @@ teléfono tenga otra versión de Expo Go.
 
 ```powershell
 cd $HOME\Desktop
-git clone https://github.com/AraHdzRey/falcon-app.git
-cd falcon-app
+git clone https://github.com/Tackless/falcon-app-revisado.git
+cd falcon-app-revisado
 git fetch origin
-git switch integration/falcon-unified-api
-git pull --ff-only origin integration/falcon-unified-api
+git switch main
+git pull --ff-only origin main
 git branch --show-current
 ```
 
 **DEBES VER AL FINAL:**
 
 ```text
-integration/falcon-unified-api
+main
 ```
 
 **SI `falcon-app` YA EXISTE:** no vuelvas a clonar encima. Entra en esa carpeta,
@@ -865,7 +868,7 @@ La base `falcon_docker_demo` vive en un contenedor independiente y en el volumen
 `falcon_demo_data`. La API se conecta al servicio `db`, no al PostgreSQL de Windows.
 El puerto 5432 no se publica. La API publica 3000 sólo en `127.0.0.1` por defecto.
 No se ejecutan migraciones ni seed automáticamente al iniciar contenedores.
-El esquema vigente comprende migraciones 001–005. El seed Docker para una base nueva inserta una cuenta, una noticia y un reporte sintéticos; el dataset ampliado de Fase 10 es otro procedimiento y no se ejecuta automáticamente.
+El esquema vigente comprende migraciones 001–006. El seed Docker para una base nueva inserta una cuenta, una noticia y un reporte sintéticos; el dataset ampliado de Fase 10 es otro procedimiento y no se ejecuta automáticamente.
 
 En PowerShell, establezca los secretos **en la sesión actual**, sin ponerlos en
 archivos versionados. Debe conservar la contraseña de la base por un medio seguro:
@@ -956,7 +959,7 @@ El script solicita en consola el host externo exacto del panel, la URL externa
 completa mediante entrada oculta, una contraseña sintética y una confirmación.
 Sólo acepta una URL de host PostgreSQL externo de Render coincidente y base
 `falcon_render_demo`; rechaza bases con tablas existentes. Verifica certificado
-y hostname mediante TLS, identidad y cifrado antes de escribir, aplica 001–005
+y hostname mediante TLS, identidad y cifrado antes de escribir, aplica 001–006
 y el seed en una transacción y comprueba los conteos. Si falla, deténgase y revise
 el destino: no publique la URL ni los secretos. Este procedimiento no se ha
 probado aún contra Render real. El seed Docker incluido rechaza Render. No copie
